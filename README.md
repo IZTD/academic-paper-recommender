@@ -2,7 +2,7 @@
 
 This is a Python/Streamlit academic paper recommender.
 
-Download `info.csv` and `selected_model.joblib` from the [latest release](https://github.com/IZTD/academic-paper-recommender/releases/latest). Place `info.csv` in the project root and `selected_model.joblib` in `results/`.
+The dataset (`info.csv`) and development-selected model (`selected_model.joblib`) are not yet available here. A release is being prepared. To run with these assets, place `info.csv` in the project root and `selected_model.joblib` in `results/`.
 
 For a portable installation, use Python 3.12, create a virtual environment inside this folder, and install the included dependency lock:
 
