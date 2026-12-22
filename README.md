@@ -1,14 +1,10 @@
 # Academic Paper Recommender Improved
 
-This is a local, runnable upgrade of the supplied Python/Streamlit project. The dataset and development-selected model are included. The original project is preserved separately.
+This is a Python/Streamlit academic paper recommender.
 
-Run on this Mac:
+Download `info.csv` and `selected_model.joblib` from the [latest release](https://github.com/IZTD/academic-paper-recommender/releases/latest). Place `info.csv` in the project root and `selected_model.joblib` in `results/`.
 
-```bash
-"/Users/me/ChatGPT Setup/career/academic-paper-recommender-improved/run.sh"
-```
-
-The script uses the bundled Python and temporary dependencies already installed for this task, if present. For a portable installation, use Python 3.12, create a virtual environment inside this folder, and install the included dependency lock:
+For a portable installation, use Python 3.12, create a virtual environment inside this folder, and install the included dependency lock:
 
 ```bash
 python3 -m venv .venv
