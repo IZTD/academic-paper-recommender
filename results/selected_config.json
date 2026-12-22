@@ -1,0 +1,97 @@
+{
+  "parameters": {
+    "C": 2.0,
+    "topic_weight": 2.0,
+    "title_weight": 3,
+    "keyword_weight": 2,
+    "version": "subject-aware-v1"
+  },
+  "development_subject_match_at_5_pct": 81.8,
+  "experiments": [
+    {
+      "C": 0.5,
+      "topic_weight": 0.0,
+      "subject_match_at_5_pct": 55.84,
+      "predicted_top_subject_match_pct": 74.2
+    },
+    {
+      "C": 0.5,
+      "topic_weight": 0.1,
+      "subject_match_at_5_pct": 70.56,
+      "predicted_top_subject_match_pct": 74.2
+    },
+    {
+      "C": 0.5,
+      "topic_weight": 0.25,
+      "subject_match_at_5_pct": 76.88,
+      "predicted_top_subject_match_pct": 74.2
+    },
+    {
+      "C": 0.5,
+      "topic_weight": 0.5,
+      "subject_match_at_5_pct": 79.28,
+      "predicted_top_subject_match_pct": 74.2
+    },
+    {
+      "C": 0.5,
+      "topic_weight": 1.0,
+      "subject_match_at_5_pct": 80.96,
+      "predicted_top_subject_match_pct": 74.2
+    },
+    {
+      "C": 0.5,
+      "topic_weight": 2.0,
+      "subject_match_at_5_pct": 81.2,
+      "predicted_top_subject_match_pct": 74.2
+    },
+    {
+      "C": 2.0,
+      "topic_weight": 0.0,
+      "subject_match_at_5_pct": 55.84,
+      "predicted_top_subject_match_pct": 74.8
+    },
+    {
+      "C": 2.0,
+      "topic_weight": 0.1,
+      "subject_match_at_5_pct": 70.52000000000001,
+      "predicted_top_subject_match_pct": 74.8
+    },
+    {
+      "C": 2.0,
+      "topic_weight": 0.25,
+      "subject_match_at_5_pct": 76.96000000000001,
+      "predicted_top_subject_match_pct": 74.8
+    },
+    {
+      "C": 2.0,
+      "topic_weight": 0.5,
+      "subject_match_at_5_pct": 79.72,
+      "predicted_top_subject_match_pct": 74.8
+    },
+    {
+      "C": 2.0,
+      "topic_weight": 1.0,
+      "subject_match_at_5_pct": 81.35999999999999,
+      "predicted_top_subject_match_pct": 74.8
+    },
+    {
+      "C": 2.0,
+      "topic_weight": 2.0,
+      "subject_match_at_5_pct": 81.8,
+      "predicted_top_subject_match_pct": 74.8
+    }
+  ],
+  "model_sha256": "d00b9ca39eb8c5319ce4f0c0b89491e7cf563b5ed78c71d829fcc3995e8cd9af",
+  "code_sha256": "d83b43136cb20e5a5bae788ddbc83f4d1436e5f3084999cffdd2368ac65d3bb4",
+  "dataset_sha256": "00e77273ce134e862bc5d88d07b22cabf7dd6c774178d221a1ab352493ac1b7f",
+  "train_count": 34662,
+  "dev_count": 500,
+  "test_count": 1000,
+  "test_evaluated": false,
+  "split_sha256": "7772f6486cec7149e564f50e31c5d005bf70ca7aa44228c9debc5cbadb561c78",
+  "evaluation_sha256": "16b4ffca175581e49441e425af43cebb9c27ff3e7896c4fc0ba37ba0549e3133",
+  "splitter_sha256": "98bb4d8041a7d67882be09802b47e85e9c0e8e0a13dbab6c89aa07260856f2f1",
+  "training_candidates_use_observed_subjects": true,
+  "heldout_candidate_subjects_predicted_from_text": true,
+  "metric": "Top-5 shared subject fraction; identical definition and candidate pool to original benchmark; not human relevance accuracy."
+}

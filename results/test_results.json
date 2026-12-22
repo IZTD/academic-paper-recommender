@@ -1,0 +1,44 @@
+{
+  "seed": 20261031,
+  "queries": 1000,
+  "candidates": 36163,
+  "metric": "Top-5 shared subject fraction; identical definition and candidate pool to original benchmark; not human relevance accuracy.",
+  "selected_parameters": {
+    "C": 2.0,
+    "topic_weight": 2.0,
+    "title_weight": 3,
+    "keyword_weight": 2,
+    "version": "subject-aware-v1"
+  },
+  "development_score_pct": 81.8,
+  "improved_subject_match_at_5_pct": 81.32,
+  "original_subject_match_at_5_pct": 55.42,
+  "title_only_subject_match_at_5_pct": 51.080000000000005,
+  "gain_percentage_points": 25.89999999999999,
+  "relative_gain_pct": 46.734031035727156,
+  "improved_95pct_ci": [
+    79.11899999999999,
+    83.58
+  ],
+  "paired_gain_95pct_ci": [
+    23.8995,
+    27.860000000000003
+  ],
+  "at_least_one_subject_match_pct": 89.7,
+  "recommendation_timing_including_on_demand_scores": {
+    "calls": 1000,
+    "median_ms": 19.11914604716003,
+    "p95_ms": 20.658162230392918
+  },
+  "all_queries_return_five": true,
+  "self_recommendations": 0,
+  "passed_80_target": true,
+  "model_sha256": "d00b9ca39eb8c5319ce4f0c0b89491e7cf563b5ed78c71d829fcc3995e8cd9af",
+  "code_sha256": "d83b43136cb20e5a5bae788ddbc83f4d1436e5f3084999cffdd2368ac65d3bb4",
+  "dataset_sha256": "00e77273ce134e862bc5d88d07b22cabf7dd6c774178d221a1ab352493ac1b7f",
+  "train_count": 34662,
+  "heldout_count": 1500,
+  "supervision": "Training candidate subject metadata used. Query topics are text predictions; no development/test subject metadata enters fitting or ranking. This is a supervised system, unlike the original unsupervised model.",
+  "final_test_used_for_tuning": false,
+  "timing_scope": "Core on-demand sparse score calculation plus ranking; excludes screen rendering, network and model fitting."
+}

@@ -1,0 +1,203 @@
+--- original/app.py
++++ improved/app.py
+@@ -2,6 +2,10 @@
+ import pandas as pd
+ import numpy as np
+ import os
++import hashlib
++import json
++from pathlib import Path
++from recommender import prepare_data, build_index, recommend
+ import joblib 
+ from sklearn.feature_extraction.text import TfidfVectorizer
+ from sklearn.metrics.pairwise import linear_kernel
+@@ -19,99 +23,55 @@
+ # ==========================================
+ st.set_page_config(page_title="Academic Recommender", layout="wide")
+ 
+-FILE_PATH = 'info.csv'
+-COSINE_SIM_PATH = 'cosine_sim_matrix.joblib'
+-INDICES_PATH = 'indices_series.joblib'
++ROOT = Path(__file__).resolve().parent
++FILE_PATH = os.environ.get('RECOMMENDER_DATA', str(ROOT / 'info.csv'))
+ 
+ # ==========================================
+ # 1. SHARED DATA LOADING (Cached for Speed)
+ # ==========================================
+ 
++def model_artifact_signature(root):
++    digest = hashlib.sha256()
++    for name in ['selected_config.json', 'selected_model.joblib']:
++        path = root / 'results' / name
++        digest.update(name.encode())
++        if path.exists():
++            digest.update(path.read_bytes())
++    return digest.hexdigest()
++
+ @st.cache_data
+-def load_data_from_csv(file_path):
+-    """
+-    Loads data and cleans ALL requested columns.
+-    """
+-    # Check if file exists
+-    if not os.path.exists(file_path):
+-        st.error(f"File not found: {file_path}. Please make sure the CSV is in the same folder.")
+-        st.stop()
+-
+-    df = pd.read_csv(file_path)
+-    
+-
+-    # 2. Clean Data (Fill Missing Values)
+-    text_cols = ['Title', 'Abstract', 'Keywords', 'Publication_name', 'Authors', 'Link', 'Subject_Fields', 'Date']
+-    for col in text_cols:
+-        if col in df.columns:
+-            df[col] = df[col].fillna('')
+-
+-    if 'Year' in df.columns:
+-        df['Year'] = df['Year'].fillna(0).astype(int)
+-    
+-    if 'Author_count' in df.columns:
+-        df['Author_count'] = df['Author_count'].fillna(0).astype(int)
+-
+-    # 3. Create 'full_text' for AI Model (Model needs Title + Abstract + Keywords)
+-    df['full_text'] = (
+-        df.get('Title', '') + ' ' + 
+-        df.get('Abstract', '') + ' ' + 
+-        df.get('Keywords', '')
+-    )
+-
+-    df = df[df['full_text'].str.len() > 10].reset_index(drop=True)
+-
+-    # Generate keywords list for filters
+-    all_keywords = set()
+-    if 'Keywords' in df.columns:
+-        for keywords_string in df['Keywords']:
+-            if isinstance(keywords_string, str):
+-                keys = [k.strip() for k in keywords_string.split(',') if k.strip()]
+-                all_keywords.update(keys)
+-
+-    keyword_options = ["No Filter"] + sorted(list(all_keywords))
+-    
+-    return df, keyword_options
+-
+-# ==========================================
+-# 2. AI MODEL TRAINING (Cached & Persistent)
+-# ==========================================
++def load_data_from_csv(file_path, signature):
++    df = prepare_data(pd.read_csv(file_path))
++    if df.empty:
++        raise ValueError("The dataset contains no papers.")
++    keywords = set()
++    for value in df['Keywords']:
++        keywords.update(k.strip() for k in value.split(',') if k.strip())
++    return df, ["No Filter"] + sorted(keywords)
+ 
+ @st.cache_resource
+-def train_model(data_frame):
+-    """
+-    Trains the TF-IDF model and calculates cosine similarity.
+-    """
+-    # --- 1. Check if saved models exist ---
+-    if os.path.exists(COSINE_SIM_PATH) and os.path.exists(INDICES_PATH):
+-        try:
+-            cosine_sim = joblib.load(COSINE_SIM_PATH)
+-            indices = joblib.load(INDICES_PATH)
+-            return cosine_sim, indices
+-        except Exception as e:
+-            st.warning(f"Error loading saved model: {e}. Retraining...")
+-    
+-    # --- 2. TRAIN and SAVE ---
+-    tfidf = TfidfVectorizer(stop_words='english', min_df=2)
+-    tfidf_matrix = tfidf.fit_transform(data_frame['full_text'])
+-    cosine_sim = linear_kernel(tfidf_matrix, tfidf_matrix)
+-    
+-    indices = pd.Series(data_frame.index, index=data_frame['Title']).drop_duplicates()
+-    
+-    try:
+-        joblib.dump(cosine_sim, COSINE_SIM_PATH)
+-        joblib.dump(indices, INDICES_PATH)
+-        st.toast("AI Model trained and saved successfully!")
+-    except Exception as e:
+-        st.error(f"Could not save model files to disk: {e}")
+-        
+-    return cosine_sim, indices
++def train_model(data_frame, signature, engine_signature, artifacts_signature):
++    config_path = ROOT / 'results' / 'selected_config.json'
++    model_path = ROOT / 'results' / 'selected_model.joblib'
++    selected = json.loads(config_path.read_text()) if config_path.exists() else None
++    parameters = {k: v for k, v in (selected['parameters'] if selected else {}).items()
++                  if k in {'C', 'topic_weight', 'title_weight', 'keyword_weight'}}
++    # Load only this project's locally generated model with matching integrity hashes.
++    if (selected and model_path.exists()
++            and selected['dataset_sha256'] == signature
++            and selected['code_sha256'] == engine_signature
++            and hashlib.sha256(model_path.read_bytes()).hexdigest() == selected['model_sha256']):
++        index = joblib.load(model_path)
++    else:
++        index = build_index(data_frame, np.arange(len(data_frame)), **parameters)
++    indices = pd.Series(data_frame.index, index=data_frame['Title'])
++    return index, indices
+ 
+ # ==========================================
+ # 3. PAGE FUNCTIONS
+ # ==========================================
+ 
+-def show_recommender_page(df, cosine_sim, indices, keyword_options):
++def show_recommender_page(df, search_index, indices, keyword_options):
+     st.title("AI Research Paper Recommender")
+     st.markdown("Select a paper to find similar research based on content similarity.")
+ 
+@@ -126,17 +86,9 @@
+             idx = indices[selected_paper]
+             if isinstance(idx, pd.Series): idx = idx.iloc[0]
+                 
+-            sim_scores = list(enumerate(cosine_sim[idx]))
+-            sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
+-            
+-            sim_scores_candidates = sim_scores[1:50]
+-            candidate_indices = [i[0] for i in sim_scores_candidates]
+-            candidate_df = df.iloc[candidate_indices].copy()
+-            
+-            if selected_keyword != "No Filter":
+-                candidate_df = candidate_df[candidate_df['Keywords'].str.contains(selected_keyword, case=False, na=False)]
+-            
+-            recommendations = candidate_df.head(5)
++            recommendations = recommend(
++                search_index, int(idx), keyword=selected_keyword, limit=5
++            )
+ 
+             st.subheader("Selected Paper:")
+             st.markdown(f"### {selected_paper}")
+@@ -311,9 +263,12 @@
+ 
+ try:
+     with st.spinner('Loading data...'):
+-        df, keyword_options = load_data_from_csv(FILE_PATH)
++        signature = hashlib.sha256(Path(FILE_PATH).read_bytes()).hexdigest()
++        engine_signature = hashlib.sha256((ROOT / 'recommender.py').read_bytes()).hexdigest()
++        df, keyword_options = load_data_from_csv(FILE_PATH, signature)
+     with st.spinner('Checking model...'):
+-        cosine_sim, indices = train_model(df)
++        artifacts_signature = model_artifact_signature(ROOT)
++        search_index, indices = train_model(df, signature, engine_signature, artifacts_signature)
+ except Exception as e:
+     st.error(f"Setup Error: {e}")
+     st.stop()
+@@ -328,7 +283,7 @@
+ st.sidebar.divider()
+ 
+ if selected_page == "Paper Recommender":
+-    show_recommender_page(df, cosine_sim, indices, keyword_options)
++    show_recommender_page(df, search_index, indices, keyword_options)
+ elif selected_page == "Data Insights & Stats":
+     show_insights_page(df)
+ elif selected_page == "Raw Data Explorer":
+@@ -338,8 +293,6 @@
+ st.sidebar.subheader("Settings")
+ if st.sidebar.button("Reset Model Cache"):
+     try:
+-        if os.path.exists(COSINE_SIM_PATH): os.remove(COSINE_SIM_PATH)
+-        if os.path.exists(INDICES_PATH): os.remove(INDICES_PATH)
+         st.cache_data.clear()
+         st.cache_resource.clear()
+         st.sidebar.success("Cache cleared! Refresh page.")

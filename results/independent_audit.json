@@ -1,0 +1,20 @@
+{
+  "independently_recomputed_totals": {
+    "improved": 4066,
+    "original": 2771,
+    "title_only": 2554
+  },
+  "query_hit_rates_pct": {
+    "improved": 89.7,
+    "original": 91.0,
+    "title_only": 90.7
+  },
+  "missing_candidate_labels": {
+    "improved": 1,
+    "original": 761,
+    "title_only": 920
+  },
+  "final_groups_disjoint_from_training": true,
+  "frozen_hashes_verified": true,
+  "original_source_sha256": "93b613c96b3793555f14b75f733c4d1c5388ddac04c325d32ae6ac2e30e015c6"
+}

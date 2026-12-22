@@ -1,0 +1,15 @@
+{
+  "passed": 9,
+  "checks": [
+    "Full-corpus app startup",
+    "Recommendation button returns results",
+    "Five recommendation headings rendered",
+    "Analytics page",
+    "Correct full-paper total and restored author-count metric",
+    "Data explorer page",
+    "All 36163 rows exposed",
+    "Year filter",
+    "Filtered row count matches actual CSV"
+  ],
+  "scope": "Full 36163-paper dataset with selected frozen model, Streamlit AppTest"
+}
